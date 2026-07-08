@@ -1,36 +1,59 @@
-# [Project name]
+# CampusConnect Hub
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-featured campus social platform for students and admins — built with React + Vite + Tailwind CSS + Firebase. Real-time notice board, doubt forum, resource sharing, and student portfolio cards.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/campusconnect run dev` — start the frontend (port auto-assigned via workflow)
+- `pnpm --filter @workspace/campusconnect run typecheck` — typecheck the frontend
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React 18 + Vite 7 + Tailwind CSS v4 + shadcn/ui
+- Routing: Wouter
+- Animation: Framer Motion
+- Forms: React Hook Form + Zod
+- Auth: Firebase Authentication (Email/Password)
+- Database: Firebase Firestore (real-time via onSnapshot)
+- Notifications: Sonner
+- Backend API: Express 5 (pre-configured, not used by frontend — Firebase is the data layer)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/campusconnect/src/` — entire React frontend
+- `artifacts/campusconnect/src/lib/firebase.ts` — Firebase app init (auth + db)
+- `artifacts/campusconnect/src/contexts/AuthContext.tsx` — auth state + real-time user profile
+- `artifacts/campusconnect/src/pages/` — all page components
+- `artifacts/campusconnect/src/components/` — shared UI components
+- `artifacts/campusconnect/README.md` — full project README for GitHub
+
+## Firebase Environment Variables
+
+All stored as Replit environment variables (shared):
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Firebase is the sole backend — no Express routes are used by the frontend. Firestore `onSnapshot` drives all real-time updates.
+- First registered user automatically receives the `admin` role. Subsequent users default to `student`.
+- AuthContext manages both Firebase Auth state and the Firestore user profile in a single effect with proper listener cleanup (profile listener is torn down on auth state changes before a new one is started).
+- All CSS custom properties in index.css are set to a real dark theme palette — no placeholder `red` values remain.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Notice Board** — admins post announcements with priority levels; all users see real-time updates
+- **Doubt Forum** — any user can post questions and reply to threads; real-time sync
+- **Resource Sharing** — share study materials with download links, filter by category
+- **Student Portfolio** — profile cards for all users; edit your own profile inline
 
 ## User preferences
 
@@ -38,8 +61,6 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Run `pnpm --filter @workspace/campusconnect run typecheck` after any AuthContext or Firebase changes.
+- Do not reinitialize Firebase — import `auth` and `db` from `@/lib/firebase` everywhere.
+- Firestore security rules are in test mode; tighten before production deployment.
